@@ -1,9 +1,13 @@
 package diet;
 
+import java.util.Map;
+import java.util.TreeMap;
+
 /**
  * Represents and order issued by an {@link Customer} for a {@link Restaurant}.
  *
  * When an order is printed to a string is should look like:
+ * 
  * <pre>
  *  RESTAURANT_NAME, USER_FIRST_NAME USER_LAST_NAME : DELIVERY(HH:MM):
  *  	MENU_NAME_1->MENU_QUANTITY_1
@@ -27,26 +31,47 @@ public class Order {
 		PAID, CASH, CARD
 	}
 
+	private Customer customer;
+	private Restaurant restaurant;
+	private String deliveryTime;
+	private OrderStatus status;
+	private PaymentMethod paymentMethod;
+	private Map<String, Integer> menus;
+
+	public Order(Customer customer, Restaurant restaurant, String deliveryTime) {
+		this.customer = customer;
+		this.restaurant = restaurant;
+		this.deliveryTime = deliveryTime;
+		this.status = OrderStatus.ORDERED;
+		this.paymentMethod = PaymentMethod.CASH;
+		this.menus = new TreeMap<>();
+	}
+
 	/**
 	 * Set payment method
+	 * 
 	 * @param pm the payment method
 	 */
 	public void setPaymentMethod(PaymentMethod pm) {
+		this.paymentMethod = pm;
 	}
 
 	/**
 	 * Retrieves current payment method
+	 * 
 	 * @return the current method
 	 */
 	public PaymentMethod getPaymentMethod() {
-		return null;
+		return paymentMethod;
 	}
 
 	/**
 	 * Set the new status for the order
+	 * 
 	 * @param os new status
 	 */
 	public void setStatus(OrderStatus os) {
+		this.status = os;
 	}
 
 	/**
@@ -55,18 +80,53 @@ public class Order {
 	 * @return current status
 	 */
 	public OrderStatus getStatus() {
-		return null;
+		return status;
 	}
 
 	/**
 	 * Add a new menu to the order with a given quantity
 	 *
-	 * @param menu	menu to be added
+	 * @param menu     menu to be added
 	 * @param quantity quantity
 	 * @return the order itself (allows method chaining)
 	 */
 	public Order addMenus(String menu, int quantity) {
-		return null;
+		menus.put(menu, quantity);
+		return this;
 	}
-	
+
+	public Customer getCustomer() {
+		return customer;
+	}
+
+	public String getDeliveryTime() {
+		return deliveryTime;
+	}
+
+	public Restaurant getRestaurant() {
+		return restaurant;
+	}
+
+	@Override
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+		sb.append(restaurant.getName())
+				.append(", ")
+				.append(customer.getFirstName())
+				.append(" ")
+				.append(customer.getLastName())
+				.append(" : (")
+				.append(deliveryTime)
+				.append("):\n");
+
+		for (Map.Entry<String, Integer> entry : menus.entrySet()) {
+			sb.append("\t")
+					.append(entry.getKey())
+					.append("->")
+					.append(entry.getValue())
+					.append("\n");
+		}
+
+		return sb.toString();
+	}
 }

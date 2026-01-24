@@ -2,7 +2,6 @@ package diet;
 
 import java.util.*;
 
-
 /**
  * Represents a takeaway restaurant chain.
  * It allows managing restaurants, customers, and orders.
@@ -10,6 +9,7 @@ import java.util.*;
 public class Takeaway {
 	private Map<String, Restaurant> restaurantMap = new TreeMap<>();
 	private List<Customer> customers = new ArrayList<>();
+
 	/**
 	 * Creates a new restaurant with a given name
 	 *
@@ -33,9 +33,10 @@ public class Takeaway {
 
 	/**
 	 * Creates a new customer for the takeaway
-	 * @param firstName first name of the customer
-	 * @param lastName	last name of the customer
-	 * @param email		email of the customer
+	 * 
+	 * @param firstName   first name of the customer
+	 * @param lastName    last name of the customer
+	 * @param email       email of the customer
 	 * @param phoneNumber mobile phone number
 	 *
 	 * @return the object representing the newly created customer
@@ -51,23 +52,32 @@ public class Takeaway {
 	 *
 	 * @return sorted collection of customers
 	 */
-	public Collection<Customer> customers(){
+	public Collection<Customer> customers() {
 		List<Customer> orderedCustomers = new ArrayList<>(customers);
-		Collections.sort(orderedCustomers, Comparator.comparing(Customer::getFirstName));
+		orderedCustomers.sort(Comparator.comparing(Customer::getLastName)
+				.thenComparing(Customer::getFirstName));
 		return orderedCustomers;
 	}
-
 
 	/**
 	 * Creates a new order for the chain.
 	 *
-	 * @param customer		 customer issuing the order
+	 * @param customer       customer issuing the order
 	 * @param restaurantName name of the restaurant that will take the order
-	 * @param time	time of desired delivery
+	 * @param time           time of desired delivery
 	 * @return order object
 	 */
 	public Order createOrder(Customer customer, String restaurantName, String time) {
-		return null;
+		Restaurant restaurant = restaurantMap.get(restaurantName);
+		String adjustedTime = time;
+
+		if (!restaurant.isOpenAt(time)) {
+			adjustedTime = restaurant.getNextOpeningTime(time);
+		}
+
+		Order order = new Order(customer, restaurant, adjustedTime);
+		restaurant.addOrder(order);
+		return order;
 	}
 
 	/**
@@ -76,7 +86,14 @@ public class Takeaway {
 	 * @param time the time with format {@code "HH:MM"}
 	 * @return the sorted collection of restaurants
 	 */
-	public Collection<Restaurant> openRestaurants(String time){
-		return null;
+	public Collection<Restaurant> openRestaurants(String time) {
+		List<Restaurant> openList = new ArrayList<>();
+		for (Restaurant r : restaurantMap.values()) {
+			if (r.isOpenAt(time)) {
+				openList.add(r);
+			}
+		}
+		openList.sort(Comparator.comparing(Restaurant::getName));
+		return openList;
 	}
 }

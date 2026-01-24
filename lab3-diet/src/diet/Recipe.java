@@ -2,14 +2,13 @@ package diet;
 
 import java.util.LinkedList;
 import java.util.List;
-import java.util.concurrent.LinkedBlockingDeque;
-import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
 /**
  * Represents a recipe of the diet.
  * 
- * A recipe consists of a a set of ingredients that are given amounts of raw materials.
+ * A recipe consists of a a set of ingredients that are given amounts of raw
+ * materials.
  * The overall nutritional values of a recipe can be computed
  * on the basis of the ingredients' values and are expressed per 100g
  * 
@@ -20,18 +19,21 @@ public class Recipe implements NutritionalElement {
 	private final Food food;
 	private final List<Ingredient> ingredients = new LinkedList<>();
 
-	public Recipe(String name, Food food){
-		this.name=name;
-		this.food=food;
+	public Recipe(String name, Food food) {
+		this.name = name;
+		this.food = food;
 	}
+
 	private static class Ingredient {
 		final NutritionalElement material;
 		final double qty;
-		Ingredient(NutritionalElement e, double q){
-			this.material=e;
-			this.qty= q;
+
+		Ingredient(NutritionalElement e, double q) {
+			this.material = e;
+			this.qty = q;
 		}
 	}
+
 	/**
 	 * Adds the given quantity of an ingredient to the recipe.
 	 * The ingredient is a raw material.
@@ -53,28 +55,25 @@ public class Recipe implements NutritionalElement {
 		return name;
 	}
 
-
-	private double computeValues(ToDoubleFunction<NutritionalElement> getter){
+	private double computeValues(ToDoubleFunction<NutritionalElement> getter) {
 		double valueSum = ingredients.stream()
-						.mapToDouble(i->(getter.applyAsDouble(i.material)*i.qty))
-						.sum();	
+				.mapToDouble(i -> (getter.applyAsDouble(i.material) * i.qty))
+				.sum();
 		double quantitiesSum = ingredients.stream()
-							.mapToDouble(i->i.qty)
-							.sum();
+				.mapToDouble(i -> i.qty)
+				.sum();
 		return valueSum / quantitiesSum;
 
-	}	
+	}
 
-	
 	@Override
 	public double getCalories() {
-		return computeValues(ne->ne.getCalories());
+		return computeValues(ne -> ne.getCalories());
 	}
-	
 
 	@Override
 	public double getProteins() {
-		return computeValues(ne->ne.getProteins());
+		return computeValues(ne -> ne.getProteins());
 	}
 
 	@Override
@@ -101,5 +100,5 @@ public class Recipe implements NutritionalElement {
 	public boolean per100g() {
 		return true;
 	}
-	
+
 }
